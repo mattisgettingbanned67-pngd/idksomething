@@ -1,0 +1,135 @@
+const express = require('express');
+const app = express();
+app.use(express.json());
+
+const PORT = process.env.PORT || 3000;
+const BASE = 'https://idksomething.up.railway.app';
+
+// Nameserver
+app.get('/', (req, res) => {
+  res.json({
+    RecNetStatus: "ok",
+    Auth: `${BASE}/auth`,
+    API: `${BASE}/api`,
+    WWW: `${BASE}`,
+    Notifications: `${BASE}/notify`,
+    Images: `${BASE}/img`,
+    CDN: `${BASE}/cdn`,
+    Commerce: `${BASE}/commerce`,
+    Matchmaking: `${BASE}/match`,
+    Storage: `${BASE}/storage`,
+    Chat: `${BASE}/chat`,
+    Leaderboard: `${BASE}/leaderboard`,
+    Accounts: `${BASE}/accounts`,
+    Link: `${BASE}`,
+    RoomComments: `${BASE}/roomcomments`,
+    Clubs: `${BASE}/clubs`,
+    Rooms: `${BASE}/rooms`
+  });
+});
+
+// Auth
+app.post('/auth/eac/challenge', (req, res) => res.json({ token: "recrewired" }));
+app.post('/auth/connect/token', (req, res) => {
+  res.json({
+    access_token: "recrewired_token",
+    token_type: "Bearer",
+    expires_in: 99999999
+  });
+});
+
+// Account - YOU are player ID 1, owner of everything
+app.get('/accounts/account/me', (req, res) => {
+  res.json({
+    accountId: 1,
+    username: "Owner",
+    displayName: "Owner",
+    isJunior: false,
+    platforms: [],
+    createdAt: "2021-01-01T00:00:00Z"
+  });
+});
+
+// Player progression
+app.get('/api/playerReputation/v1/:id', (req, res) => {
+  res.json({ score: 9999, rank: "Owner" });
+});
+
+app.get('/api/players/v1/progression/:id', (req, res) => {
+  res.json({ 
+    level: 999, 
+    xp: 9999999,
+    accountId: req.params.id
+  });
+});
+
+// Matchmaking
+app.post('/match/player/login', (req, res) => {
+  res.json({ 
+    success: true,
+    token: "recrewired_match_token",
+    isModerator: true,
+    isAdmin: true
+  });
+});
+
+app.post('/match/player/heartbeat', (req, res) => res.json({ success: true }));
+
+// Clubs
+app.get('/clubs/club/home/me', (req, res) => res.json({ clubs: [] }));
+
+// Notifications
+app.post('/notify/hub/v1/negotiate', (req, res) => {
+  res.json({ url: `${BASE}/notify`, accessToken: "recrewired_notify" });
+});
+
+// Messages
+app.get('/api/messages/v2/get', (req, res) => res.json({ messages: [] }));
+
+// Relationships  
+app.get('/api/relationships/v2/get', (req, res) => res.json({ relationships: [] }));
+
+// Player bulk
+app.post('/api/players/v1/progression/bulk', (req, res) => res.json([]));
+app.post('/api/playerReputation/v1/bulk', (req, res) => res.json([]));
+
+// Avatar
+app.get('/api/avatar/v2', (req, res) => res.json({ avatar: {} }));
+app.get('/api/avatar/v4/items', (req, res) => res.json({ items: [] }));
+app.get('/api/avatar/v2/gifts', (req, res) => res.json({ gifts: [] }));
+
+// Quick play
+app.get('/api/quickPlay/v1/getandclear', (req, res) => res.json({ rooms: [] }));
+
+// Store
+app.get('/api/storefronts/v3/giftdropstore/:id', (req, res) => res.json({ items: [] }));
+
+// Announcements
+app.get('/api/announcement/v1/get', (req, res) => res.json({ announcements: [] }));
+
+// Equipment
+app.get('/api/equipment/v2/getUnlocked', (req, res) => res.json({ equipment: [] }));
+app.get('/api/consumables/v2/getUnlocked', (req, res) => res.json({ consumables: [] }));
+
+// Objectives
+app.get('/api/objectives/v1/myprogress', (req, res) => res.json({ objectives: [] }));
+
+// Reporting
+app.get('/api/PlayerReporting/v1/moderationBlockDetails', (req, res) => res.json({ blocks: [] }));
+app.get('/api/PlayerReporting/v1/voteToKickReasons', (req, res) => res.json({ reasons: [] }));
+
+// Images
+app.get('/api/images/v2/named', (req, res) => res.json({ images: [] }));
+
+// Community board
+app.get('/api/communityboard/v2/current', (req, res) => res.json({ posts: [] }));
+
+// Catch all unknown routes
+app.all('*', (req, res) => {
+  console.log('Unknown route:', req.method, req.url);
+  res.json({ success: true });
+});
+
+app.listen(PORT, () => {
+  console.log(`Rec Rewired server running on port ${PORT}`);
+});
