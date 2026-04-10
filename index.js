@@ -2,7 +2,7 @@ const express = require('express');
 const app = express();
 app.use(express.json());
 
-const PORT = process.env.PORT ||  8080;
+const PORT = process.env.PORT || 3000;
 const BASE = 'https://idksomething-production.up.railway.app';
 
 // Nameserver
@@ -38,7 +38,25 @@ app.post('/auth/connect/token', (req, res) => {
   });
 });
 
-// Account - YOU are player ID 1, owner of everything
+// Version check
+app.get('/api/versioncheck/v4', (req, res) => {
+  res.json({ status: 0, message: "ok" });
+});
+
+// Game configs - must be array
+app.get('/api/gameconfigs/v1/all', (req, res) => {
+  res.json([]);
+});
+
+// Amplitude config
+app.get('/api/config/v1/amplitude', (req, res) => {
+  res.json({ apiKey: "recrewired", disabled: true });
+});
+
+// Gamesight
+app.post('/api/gamesight/event', (req, res) => res.json({ success: true }));
+
+// Account
 app.get('/accounts/account/me', (req, res) => {
   res.json({
     accountId: 1,
@@ -56,8 +74,8 @@ app.get('/api/playerReputation/v1/:id', (req, res) => {
 });
 
 app.get('/api/players/v1/progression/:id', (req, res) => {
-  res.json({ 
-    level: 999, 
+  res.json({
+    level: 999,
     xp: 9999999,
     accountId: req.params.id
   });
@@ -65,7 +83,7 @@ app.get('/api/players/v1/progression/:id', (req, res) => {
 
 // Matchmaking
 app.post('/match/player/login', (req, res) => {
-  res.json({ 
+  res.json({
     success: true,
     token: "recrewired_match_token",
     isModerator: true,
@@ -86,7 +104,7 @@ app.post('/notify/hub/v1/negotiate', (req, res) => {
 // Messages
 app.get('/api/messages/v2/get', (req, res) => res.json({ messages: [] }));
 
-// Relationships  
+// Relationships
 app.get('/api/relationships/v2/get', (req, res) => res.json({ relationships: [] }));
 
 // Player bulk
@@ -124,9 +142,9 @@ app.get('/api/images/v2/named', (req, res) => res.json({ images: [] }));
 // Community board
 app.get('/api/communityboard/v2/current', (req, res) => res.json({ posts: [] }));
 
-// Catch all unknown routes
+// Catch all
 app.all('*', (req, res) => {
-  console.log('Unknown route:', req.method, req.url);
+  console.log('Unknown route:', req.method, req.url, req.body);
   res.json({ success: true });
 });
 
