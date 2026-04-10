@@ -2,8 +2,8 @@ const express = require('express');
 const app = express();
 app.use(express.json());
 
-const PORT = process.env.PORT || 3000;
-const BASE = 'https://idksomething.up.railway.app';
+const PORT = process.env.PORT ||  8080;
+const BASE = 'https://idksomething-production.up.railway.app';
 
 // Nameserver
 app.get('/', (req, res) => {
