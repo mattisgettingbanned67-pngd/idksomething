@@ -40,17 +40,29 @@ app.post('/auth/connect/token', (req, res) => {
 
 // Version check
 app.get('/api/versioncheck/v4', (req, res) => {
-  res.json({ status: 0, message: "ok" });
+  res.json({
+    VersionStatus: 0,
+    UpdateNotificationStage: 0,
+    IsVersionIslanded: false,
+    IsCrossPlayDisabled: false
+  });
 });
 
-// Game configs - must be array
+// Game configs
 app.get('/api/gameconfigs/v1/all', (req, res) => {
   res.json([]);
 });
 
 // Amplitude config
 app.get('/api/config/v1/amplitude', (req, res) => {
-  res.json({ apiKey: "recrewired", disabled: true });
+  res.json({
+    AmplitudeKey: "recrewired",
+    UseRudderStack: false,
+    RudderStackKey: "recrewired",
+    UseStatSig: false,
+    StatSigKey: "recrewired",
+    StatSigEnvironment: 0
+  });
 });
 
 // Gamesight
@@ -144,7 +156,7 @@ app.get('/api/communityboard/v2/current', (req, res) => res.json({ posts: [] }))
 
 // Catch all
 app.all('*', (req, res) => {
-  console.log('Unknown route:', req.method, req.url, req.body);
+  console.log('Unknown route:', req.method, req.url);
   res.json({ success: true });
 });
 
