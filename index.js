@@ -9,7 +9,7 @@ const BASE = 'https://recrewired.onrender.com';
 // Nameserver
 app.get('/', (req, res) => {
   res.json({
-    RecNetStatus: "ok",
+    RecNetStatus: "",
     Auth: `${BASE}/auth`,
     API: `${BASE}/api`,
     WWW: `${BASE}`,
