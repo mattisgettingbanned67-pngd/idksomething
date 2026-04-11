@@ -1,6 +1,7 @@
 const express = require('express');
 const app = express();
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 const PORT = process.env.PORT || 3000;
 const BASE = 'https://idksomething-production.up.railway.app';
@@ -28,13 +29,22 @@ app.get('/', (req, res) => {
   });
 });
 
-// Auth
-app.post('/auth/eac/challenge', (req, res) => res.json({ token: "recrewired" }));
+// Auth - Steam ticket bypass
+app.post('/auth/eac/challenge', (req, res) => {
+  console.log('EAC Challenge hit:', JSON.stringify(req.body));
+  res.json({
+    token: "recrewired_token",
+    success: true
+  });
+});
+
 app.post('/auth/connect/token', (req, res) => {
+  console.log('Token request hit:', JSON.stringify(req.body));
   res.json({
     access_token: "recrewired_token",
     token_type: "Bearer",
-    expires_in: 99999999
+    expires_in: 99999999,
+    scope: "openid profile email"
   });
 });
 
@@ -87,8 +97,8 @@ app.get('/api/playerReputation/v1/:id', (req, res) => {
 
 app.get('/api/players/v1/progression/:id', (req, res) => {
   res.json({
-    level: 999,
-    xp: 9999999,
+    level: 50,
+    xp: 0,
     accountId: req.params.id
   });
 });
@@ -156,7 +166,7 @@ app.get('/api/communityboard/v2/current', (req, res) => res.json({ posts: [] }))
 
 // Catch all
 app.all('*', (req, res) => {
-  console.log('Unknown route:', req.method, req.url);
+  console.log('Unknown route:', req.method, req.url, JSON.stringify(req.body));
   res.json({ success: true });
 });
 
