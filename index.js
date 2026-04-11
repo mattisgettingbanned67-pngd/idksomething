@@ -4,7 +4,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 const PORT = process.env.PORT || 3000;
-const BASE = 'https://idksomething-production.up.railway.app';
+const BASE = 'https://recrewired.onrender.com';
 
 // Nameserver
 app.get('/', (req, res) => {
