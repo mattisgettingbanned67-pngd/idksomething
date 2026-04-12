@@ -132,44 +132,44 @@ app.get('/api/avatar/v3/saved', (req, res) => res.json([]));
 app.get('/api/avatar/v4/items', (req, res) => res.json([]));
 
 // ---- EAC ----
-app.all('/eac/challenge', (req, res) => res.send('":3"'));
+app.all('/eac/challenge', (req, res) => res.send(':3'));
 
 // ---- AUTH / TOKEN ----
+// Use the exact token from Reborn Rec - proven to work with this game build
+const REBORN_TOKEN = 'eyJhbGciOiJSUzI1NiIsImtpZCI6IkREU2F1d2dZdkE1S1NEcVFQWHJRbk1ZeXhMbyIsInR5cCI6ImF0K2p3dCIsIng1dCI6IkREU2F1d2dZdkE1S1NEcVFQWHJRbk1ZeXhMbyJ9.eyJuYmYiOjE2Njk1NzUzOTksImV4cCI6MTY2OTU3ODk5OSwiaXNzIjoiaHR0cHM6Ly9hdXRoLnJlYy5uZXQiLCJjbGllbnRfaWQiOiJyZWNuZXQiLCJyb2xlIjoid2ViQ2xpZW50Iiwic3ViIjoiNjIyNjgwNyIsImF1dGhfdGltZSI6MTY1Nzc3Mzk1NSwiaWRwIjoibG9jYWwiLCJqdGkiOiJEOUUwNTY2QjU2NTE4QkNEMjBBNjRDMkQ2MzUwQzRFMyIsInNpZCI6IjU2NEY5QUFGQzNBRjQxREQwQTQzOENDMTlFODk5NzYzIiwiaWF0IjoxNjY5NTc1Mzk5LCJzY29wZSI6WyJvcGVuaWQiLCJybi5hcGkiLCJybi5jb21tZXJjZSIsInJuLm5vdGlmeSIsInJuLm1hdGNoLnJlYWQiLCJybi5jaGF0Iiwicm4uYWNjb3VudHMiLCJybi5hdXRoIiwicm4ubGluayIsInJuLmNsdWJzIiwicm4ucm9vbXMiLCJybi5kaXNjb3ZlcnkiXSwiYW1yIjpbIm1mYSJdfQ.TVkpz8Nbmz_8fFdbf3xI0CHwjogaIR45TmhK4NXSgx__e85M0xNO8UDSbGJaUMeSN7rn_I1obrzvqqJhDjqOAyQs39rtKJ-lyMq_oFDf1DOjFhB_KWCQ3V_N1SIOpoTnzoD7kr3voixtB4VrTo1HkUQPK_6a2FvUfg3sNwBBAxVvSv7jRPF5_BLGLRACfT3vIHfM7baSOFYkgijnGu9Okd4XKCSolb0hBO14vRMSUZ_gzdm2YubWEF5PK4kiIKMLnnvqUIAXt37sn0m7SjFK_7CI5K7TcSGJcnO-r63PaKsH3UfPqkTq6QWJKUh9X59mQcUJ6iClkY6Pv8LZWjqpkg';
+
 app.post('/connect/token', (req, res) => {
-  const accountId = req.body.account_id || '1';
-  const token = 'eyJhbGciOiJSUzI1NiIsInR5cCI6ImF0K2p3dCJ9.eyJuYmYiOjE2MDAwMDAwMDAsImV4cCI6OTk5OTk5OTk5OSwiaXNzIjoiaHR0cHM6Ly9hdXRoLnJlYy5uZXQiLCJjbGllbnRfaWQiOiJyZWNuZXQiLCJyb2xlIjoid2ViQ2xpZW50Iiwic3ViIjoiMSIsImF1dGhfdGltZSI6MTYwMDAwMDAwMCwiaWRwIjoibG9jYWwiLCJqdGkiOiJyZWNyZXdpcmVkIiwiaWF0IjoxNjAwMDAwMDAwLCJzY29wZSI6WyJvcGVuaWQiLCJybiIsIm9mZmxpbmVfYWNjZXNzIl0sImFtciI6WyJwd2QiXX0.recrewiredsignature';
-  res.json({ access_token: token, refresh_token: token, key: '' });
+  res.json({ access_token: REBORN_TOKEN, refresh_token: REBORN_TOKEN, key: '' });
 });
 
 // ---- CACHED LOGIN (Steam platform login - KEY ENDPOINT) ----
+// accountId MUST match the "sub" claim in REBORN_TOKEN above: 6226807
+const ACCOUNT_ID = 6226807;
+const ACCOUNT = {
+  accountId: ACCOUNT_ID,
+  displayName: 'RecRewired',
+  bannerImage: 'RecRewired',
+  createdAt: '0001-01-01T00:00:00',
+  isJunior: false,
+  platforms: 0,
+  profileImage: 'RecRewired',
+  username: 'RecRewired',
+};
+accounts[ACCOUNT_ID] = ACCOUNT;
+
 app.get('/cachedlogin/forplatformid/:platform/:steamId', (req, res) => {
   const { platform, steamId } = req.params;
-  // Map steamId to accountId deterministically
-  const accountId = 1000000 + (parseInt(steamId.slice(-6)) % 900000);
-  if (!accounts[accountId]) {
-    accounts[accountId] = {
-      accountId,
-      displayName: 'Player' + accountId,
-      bannerImage: 'Player' + accountId,
-      createdAt: '0001-01-01T00:00:00',
-      isJunior: false,
-      platforms: 0,
-      profileImage: 'Player' + accountId,
-      username: 'Player' + accountId,
-    };
-  }
-  res.json([{ platform: parseInt(platform), platformId: steamId, accountId, lastLoginTime: '0001-01-01T00:00:00' }]);
+  res.json([{ platform: parseInt(platform), platformId: steamId, accountId: ACCOUNT_ID, lastLoginTime: '0001-01-01T00:00:00' }]);
 });
 
 // ---- ACCOUNT ----
 app.get('/account/me', (req, res) => {
-  const acc = Object.values(accounts)[0] || { accountId: 1, displayName: 'Player', bannerImage: 'Player', createdAt: '0001-01-01T00:00:00', isJunior: false, platforms: 0, profileImage: 'Player', username: 'Player' };
-  res.json(acc);
+  res.json(ACCOUNT);
 });
 
 app.get('/account/bulk', (req, res) => {
   const ids = (req.query.id || '').toString().split(',').map(Number);
-  const result = ids.map(id => accounts[id] || { accountId: id, displayName: 'Player' + id, bannerImage: 'Player' + id, createdAt: '0001-01-01T00:00:00', isJunior: false, platforms: 0, profileImage: 'Player' + id, username: 'Player' + id });
+  const result = ids.map(id => accounts[id] || ACCOUNT);
   res.json(result);
 });
 
@@ -219,9 +219,8 @@ app.post('/api/settings/v2/set', (req, res) => res.send(''));
 app.post('/player/login', (req, res) => res.send(''));
 app.post('/player/logout', (req, res) => res.send(''));
 app.post('/player/heartbeat', (req, res) => {
-  const accountId = Object.keys(accounts)[0] || 1;
   res.json({
-    playerId: parseInt(accountId),
+    playerId: ACCOUNT_ID,
     statusVisibility: 0,
     deviceClass: 0,
     roomInstance: {
